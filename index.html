@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="FinanceBro" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <title>FinanceBro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-screen="quick">
+  <header class="topbar">
+    <h1 id="screen-title">Schnellerfassung</h1>
+    <select id="month-filter" aria-label="Monat"></select>
+  </header>
+
+  <main>
+    <!-- SCREEN 1: Schnellerfassung -->
+    <section id="screen-quick" class="screen active">
+      <div class="summary">
+        <span class="label">Ausgaben heute</span>
+        <strong class="balance" id="sum-today">0.00</strong>
+        <div class="split">
+          <div><span class="label" id="sum-month-label">Ausgaben Monat</span><strong id="sum-expense">0.00</strong></div>
+          <div><span class="label">Saldo</span><strong id="sum-balance">0.00</strong></div>
+        </div>
+      </div>
+      <h2 class="section-title">Ausgabe erfassen</h2>
+      <div id="tiles" class="tiles"></div>
+    </section>
+
+    <!-- SCREEN 2: Transaktionen -->
+    <section id="screen-list" class="screen">
+      <form id="tx-form" class="card form">
+        <div class="toggle">
+          <label><input type="radio" name="type" value="expense" checked /> Ausgabe</label>
+          <label><input type="radio" name="type" value="income" /> Einnahme</label>
+        </div>
+        <input type="number" id="f-amount" placeholder="Betrag (CHF)" step="0.05" min="0" required />
+        <select id="f-category" required></select>
+        <input type="text" id="f-note" placeholder="Notiz (optional)" />
+        <input type="date" id="f-date" required />
+        <button type="submit" class="btn">Hinzufügen</button>
+      </form>
+      <ul id="tx-list" class="tx-list"></ul>
+
+      <div class="card data-card">
+        <h2>Daten</h2>
+        <p class="data-info" id="storage-info">Gespeichert lokal auf diesem Gerät.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" id="export-btn">Backup sichern</button>
+          <button type="button" class="btn ghost" id="import-btn">Backup laden</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" hidden />
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Auswertung -->
+    <section id="screen-stats" class="screen">
+      <div id="kpis" class="kpis"></div>
+      <div class="card">
+        <h2>Geldfluss</h2>
+        <div id="sankey"></div>
+      </div>
+      <div class="card">
+        <h2>Nach Kategorie</h2>
+        <ul id="cat-breakdown" class="breakdown"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal für Kachel-Eingabe -->
+  <dialog id="quick-modal">
+    <form method="dialog" id="quick-form">
+      <h2 id="quick-title">Kategorie</h2>
+      <input type="number" id="quick-amount" placeholder="Betrag (CHF)" step="0.05" min="0" required />
+      <input type="text" id="quick-note" placeholder="Notiz (optional)" />
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="quick-cancel">Abbrechen</button>
+        <button type="submit" class="btn">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="bottom-nav">
+    <button data-screen="quick" class="active">
+      <svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      <span>Erfassen</span>
+    </button>
+    <button data-screen="list">
+      <svg class="icon-svg" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <span>Buchungen</span>
+    </button>
+    <button data-screen="stats">
+      <svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>
+      <span>Auswertung</span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
