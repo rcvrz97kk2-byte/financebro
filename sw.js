@@ -1,5 +1,5 @@
 // Offline-Unterstützung: Netzwerk zuerst (immer aktuell), sonst Cache.
-const CACHE = "financebro-v2";
+const CACHE = "financebro-v9";
 const FILES = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const FILES = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/icon.svg",
 ];
 
 self.addEventListener("install", (e) => {
@@ -27,6 +28,7 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== self.location.origin) return; // Fremde Dienste nicht cachen
   e.respondWith(
     fetch(e.request)
       .then((res) => {

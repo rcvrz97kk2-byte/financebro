@@ -30,6 +30,11 @@
           <div><span class="label" id="sav-month-label">Gespart Monat</span><strong id="sav-month">0.00</strong></div>
           <div><span class="label">Ohne Ziel</span><strong id="sav-free">0.00</strong></div>
         </div>
+        <p class="streak" id="sav-streak"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn small" id="sav-in">Einzahlen</button>
+          <button type="button" class="btn small outline" id="sav-out">Auszahlen</button>
+        </div>
       </div>
       <h2 class="section-title">Sparziele</h2>
       <div id="goals" class="goals"></div>
@@ -58,7 +63,7 @@
           <label><input type="radio" name="type" value="income" /> Einnahme</label>
           <label><input type="radio" name="type" value="saving" /> Sparen</label>
         </div>
-        <input type="number" id="f-amount" placeholder="Betrag (CHF)" step="0.05" min="0" inputmode="decimal" required />
+        <button type="button" class="amount-field" id="f-amount" data-placeholder="Betrag" data-currency="true" data-date-input="f-date"></button>
         <select id="f-category"></select>
         <input type="text" id="f-note" placeholder="Notiz (optional)" />
         <input type="date" id="f-date" required />
@@ -98,6 +103,57 @@
         <ul id="cat-breakdown" class="breakdown"></ul>
       </div>
     </section>
+
+    <!-- SCREEN 4: Anlegen (Depot) -->
+    <section id="screen-invest" class="screen">
+      <div id="invest-locked" class="locked">
+        <button type="button" class="vest-btn" id="vest-btn" aria-label="FinanceBro">
+          <img src="icons/icon.svg" alt="" width="84" height="84" />
+        </button>
+        <h2 class="locked-title">Coming soon</h2>
+        <p class="locked-sub">Work in progress. Hier entsteht dein Depot-Tracker.</p>
+      </div>
+
+      <div id="invest-app" hidden>
+        <div class="summary">
+          <span class="label">Depotwert</span>
+          <strong class="balance" id="pf-total">CHF 0.00</strong>
+          <div class="split">
+            <div><span class="label">Heute</span><strong id="pf-day">–</strong></div>
+            <div><span class="label">Gewinn / Verlust</span><strong id="pf-pl">–</strong></div>
+          </div>
+          <div class="pf-meta">
+            <span id="pf-status">Noch keine Kurse geladen</span>
+            <button type="button" class="icon-btn" id="pf-refresh" aria-label="Kurse aktualisieren">
+              <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="pf-setup"></div>
+
+        <div class="card" id="pf-chart-card" hidden>
+          <h2>Verlauf</h2>
+          <div id="pf-chart"></div>
+          <div class="gc-legend">
+            <span><i class="lg-line"></i>Depotwert</span>
+            <span><i class="lg-invested"></i>Investiert</span>
+            <span><i class="lg-buy"></i>Kauf</span>
+          </div>
+          <p class="gc-explain" id="pf-chart-note"></p>
+        </div>
+
+        <h2 class="section-title">Positionen</h2>
+        <ul id="pf-list" class="tx-list"></ul>
+        <button type="button" class="btn wide" id="pf-add">Kauf erfassen</button>
+
+        <div class="card pf-settings">
+          <h2>Einstellungen</h2>
+          <p class="data-info" id="pf-link-info"></p>
+          <button type="button" class="btn ghost wide" id="pf-change-link">Tabelle ändern</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Modal: Kachel-Eingabe (Ausgabe oder Sparen) -->
@@ -105,13 +161,85 @@
     <form method="dialog" id="quick-form">
       <h2 id="quick-title">Kategorie</h2>
       <p class="modal-sub" id="quick-sub" hidden>Wie viel lädst du aufs Sparkonto?</p>
-      <input type="number" id="quick-amount" placeholder="Betrag (CHF)" step="0.05" min="0" inputmode="decimal" required />
+      <div class="pad" id="quick-pad"></div>
       <select id="quick-goal" hidden></select>
       <input type="text" id="quick-note" placeholder="Notiz (optional)" />
+      <p class="form-error" id="quick-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close>Abbrechen</button>
+        <button type="submit" class="btn" id="quick-submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Zahlenfeld für Betragsfelder -->
+  <dialog id="pad-modal" class="pad-sheet">
+    <form method="dialog" id="pad-form">
+      <h2 id="pad-title">Betrag</h2>
+      <div class="pad" id="sheet-pad"></div>
+      <button type="submit" class="btn">Fertig</button>
+    </form>
+  </dialog>
+
+  <!-- Modal: Buchung bearbeiten -->
+  <dialog id="edit-modal">
+    <form method="dialog" id="edit-form">
+      <h2>Buchung bearbeiten</h2>
+      <div class="toggle two-rows">
+        <label><input type="radio" name="etype" value="expense" /> Ausgabe</label>
+        <label><input type="radio" name="etype" value="income" /> Einnahme</label>
+        <label><input type="radio" name="etype" value="deposit" /> Einzahlung</label>
+        <label><input type="radio" name="etype" value="withdraw" /> Auszahlung</label>
+      </div>
+      <button type="button" class="amount-field" id="e-amount" data-placeholder="Betrag" data-currency="true" data-date-input="e-date"></button>
+      <select id="e-category"></select>
+      <input type="text" id="e-note" placeholder="Notiz (optional)" />
+      <input type="date" id="e-date" required />
+      <p class="form-error" id="edit-error" hidden></p>
       <div class="modal-actions">
         <button type="button" class="btn ghost" data-close>Abbrechen</button>
         <button type="submit" class="btn">Speichern</button>
       </div>
+      <button type="button" class="link-btn danger" id="edit-delete">Buchung löschen</button>
+    </form>
+  </dialog>
+
+  <!-- PIN für den Anlegen-Bereich -->
+  <dialog id="pin-modal" class="pin-dialog">
+    <div class="pin-wrap">
+      <img src="icons/icon.svg" alt="" class="pin-logo" />
+      <h2>Code eingeben</h2>
+      <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+      <div class="pad-keys" id="pin-keys"></div>
+      <button type="button" class="link-btn" data-close>Abbrechen</button>
+    </div>
+  </dialog>
+
+  <!-- Kauf erfassen / bearbeiten -->
+  <dialog id="pos-modal">
+    <form method="dialog" id="pos-form">
+      <h2 id="pos-title">Kauf erfassen</h2>
+      <label class="field-label">Titel aus deiner Tabelle
+        <select id="pos-ticker"></select>
+      </label>
+      <label class="field-label">Kaufdatum
+        <input type="date" id="pos-date" required />
+      </label>
+      <div class="toggle">
+        <label><input type="radio" name="posmode" value="qty" checked /> Stück kenne ich</label>
+        <label><input type="radio" name="posmode" value="price" /> Kaufkurs</label>
+      </div>
+      <button type="button" class="amount-field" id="pos-qty" data-placeholder="Anzahl Stück" data-currency="false" data-unit="Stk." data-decimals="4"></button>
+      <button type="button" class="amount-field" id="pos-price" data-placeholder="Kaufkurs pro Stück" data-currency="false" data-unit="CHF" data-decimals="4" hidden></button>
+      <button type="button" class="amount-field" id="pos-invested" data-placeholder="Bezahlt total" data-currency="false"></button>
+      <div class="pos-calc" id="pos-calc" hidden></div>
+      <p class="modal-sub" id="pos-hint">Bezahlt: Betrag in CHF inkl. Gebühren. Alles steht auf deiner Kaufabrechnung.</p>
+      <p class="form-error" id="pos-error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close>Abbrechen</button>
+        <button type="submit" class="btn">Speichern</button>
+      </div>
+      <button type="button" class="link-btn danger" id="pos-delete">Kauf löschen</button>
     </form>
   </dialog>
 
@@ -120,7 +248,7 @@
     <form method="dialog" id="goal-form">
       <h2>Neues Sparziel</h2>
       <input type="text" id="goal-name" placeholder="Name, z.B. Ferien Japan" maxlength="40" required />
-      <input type="number" id="goal-target" placeholder="Zielbetrag (CHF)" step="1" min="1" inputmode="decimal" required />
+      <button type="button" class="amount-field" id="goal-target" data-placeholder="Zielbetrag" data-currency="false"></button>
       <label class="field-label">Zieldatum (optional)
         <input type="date" id="goal-deadline" />
       </label>
@@ -144,9 +272,43 @@
     </div>
   </div>
 
+  <!-- Sparziel-Detail (Insights) -->
+  <section id="goal-detail" class="detail" hidden>
+    <header class="detail-head">
+      <button type="button" class="icon-btn" id="detail-back" aria-label="Zurück">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="detail-title">Sparziel</h1>
+    </header>
+    <div id="detail-body" class="detail-body"></div>
+  </section>
+
+  <!-- Titel-Detail -->
+  <section id="pos-detail" class="detail" hidden>
+    <header class="detail-head">
+      <button type="button" class="icon-btn" id="pos-back" aria-label="Zurück">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="pos-detail-title">Titel</h1>
+    </header>
+    <div class="detail-body">
+      <div id="pos-detail-top"></div>
+      <div class="card">
+        <h2>Kursverlauf</h2>
+        <div id="tv-box" class="tv-box"></div>
+        <p class="gc-explain" id="tv-note">Kursdiagramm von TradingView. Braucht Internet.</p>
+      </div>
+      <div id="pos-detail-bottom"></div>
+    </div>
+  </section>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <nav class="bottom-nav">
+    <button data-screen="invest">
+      <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg>
+      <span>Anlegen</span>
+    </button>
     <button data-screen="goals">
       <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></svg>
       <span>Sparen</span>
