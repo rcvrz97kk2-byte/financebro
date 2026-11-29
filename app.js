@@ -77,8 +77,15 @@ function openDB() {
         if (!db.objectStoreNames.contains(TX)) db.createObjectStore(TX, { keyPath: "id" });
         if (!db.objectStoreNames.contains(GOALS)) db.createObjectStore(GOALS, { keyPath: "id" });
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        // Neue App-Version will die Datenbank erweitern → diese (alte) Seite gibt sie frei
+        db.onversionchange = () => { db.close(); location.reload(); };
+        resolve(db);
+      };
       req.onerror = () => reject(req.error);
+      // Eine ältere Version ist noch offen und blockiert das Update
+      req.onblocked = () => alert("FinanceBro ist noch in einem anderen Fenster offen. Bitte dort schliessen, damit das Update deine Daten übernehmen kann.");
     });
   }
   return dbPromise;
