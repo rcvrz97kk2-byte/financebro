@@ -1,5 +1,5 @@
 // Offline-Unterstützung: Netzwerk zuerst (immer aktuell), sonst Cache.
-const CACHE = "financebro-v1";
+const CACHE = "financebro-v2";
 const FILES = [
   "./",
   "./index.html",

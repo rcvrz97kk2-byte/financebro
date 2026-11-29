@@ -28,7 +28,7 @@ body {
   -webkit-font-smoothing: antialiased;
   background: var(--bg);
   color: var(--text);
-  padding-bottom: calc(var(--nav-h) + 24px);
+  padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
   max-width: 640px;
   margin: 0 auto;
 }
@@ -184,7 +184,8 @@ main { padding: 0 16px; }
 
 .toggle {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   background: var(--surface-2);
   border-radius: var(--radius-sm);
   padding: 4px;
@@ -264,10 +265,10 @@ main { padding: 0 16px; }
 .empty { color: var(--muted); font-weight: 500; text-align: center; padding: 28px; font-size: 0.9rem; }
 
 /* ---------- Sankey ---------- */
-#sankey svg { width: 100%; height: auto; display: block; }
-#sankey text { font-size: 11px; font-weight: 700; fill: var(--text); font-family: inherit; }
-#sankey .link { fill: none; stroke-opacity: 0.3; transition: stroke-opacity 0.15s; }
-#sankey .link:hover { stroke-opacity: 0.65; }
+.sankey-svg { width: 100%; height: auto; display: block; }
+.sankey-svg text { font-weight: 700; fill: var(--text); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.sankey-svg .link { fill: none; stroke-opacity: 0.3; transition: stroke-opacity 0.15s; }
+.sankey-svg .link:hover { stroke-opacity: 0.65; }
 
 /* ---------- Breakdown ---------- */
 .breakdown { list-style: none; display: grid; gap: 16px; }
@@ -295,7 +296,7 @@ dialog form { display: grid; gap: 12px; }
 .bottom-nav {
   position: fixed;
   bottom: 0; left: 0; right: 0;
-  height: var(--nav-h);
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   display: flex;
   background: rgba(0, 0, 0, 0.92);
   backdrop-filter: blur(12px);
@@ -377,3 +378,224 @@ body { overflow-x: hidden; }
 /* iPhone: Notch / Statusleiste im Vollbild */
 .topbar { padding-top: calc(26px + env(safe-area-inset-top)); }
 body[data-screen="quick"] main { padding-top: calc(24px + env(safe-area-inset-top)); }
+
+/* =====================================================
+   SPARKONTO & SPARZIELE
+   ===================================================== */
+.tile.alt {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tile.alt:hover { background: var(--surface-2); }
+
+.tx-list .amt.saving { color: var(--muted); }
+
+.goals { display: grid; gap: 10px; margin-bottom: 14px; }
+.goal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+}
+.goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.goal-name { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+.goal .del {
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  padding: 4px; display: grid; place-items: center;
+}
+.goal .del:hover { color: var(--danger); }
+.goal .del .icon-svg { width: 16px; height: 16px; }
+.goal-amounts { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.goal-saved { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.goal-target { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+.goal-bar { height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.goal-bar div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 6px;
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.goal-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+.goal-pct { color: var(--text); }
+.goal.reached { box-shadow: inset 0 0 0 2px var(--accent); }
+.goal.reached .goal-meta span:last-child { color: var(--accent); }
+.btn.small { padding: 11px; font-size: 0.9rem; }
+.btn.wide { width: 100%; }
+
+.modal-sub { color: var(--muted); font-weight: 500; margin-top: -6px; }
+.field-label { display: grid; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+
+/* =====================================================
+   DIAGRAMM: Kopf, Umschalter, Vollbild
+   ===================================================== */
+.chart-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.chart-head h2 { margin: 0; flex: 1; }
+.seg {
+  display: flex;
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 3px;
+}
+.seg button {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: none;
+  background: none;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seg button.active { background: var(--accent); color: var(--on-accent); }
+.icon-btn {
+  background: var(--surface-2);
+  border: none;
+  color: var(--text);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.icon-btn .icon-svg { width: 18px; height: 18px; }
+.chart.clickable { cursor: zoom-in; }
+
+body.no-scroll { overflow: hidden; }
+.chart-full {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+  animation: fade-in 0.2s ease-out;
+}
+.chart-full[hidden] { display: none; }
+.full-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+}
+.full-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.full-head h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+.full-chart { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.full-chart .sankey-svg { width: 100%; height: 100%; }
+
+/* Sankey im Hochformat: um 90° drehen, damit es den ganzen Bildschirm nutzt */
+@media (orientation: portrait) {
+  .chart-full.rotate .full-inner {
+    inset: auto;
+    top: 0;
+    left: 100%;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: top left;
+    transform: rotate(90deg);
+    padding: 16px calc(16px + env(safe-area-inset-bottom)) 16px calc(16px + env(safe-area-inset-top));
+  }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* =====================================================
+   KREISDIAGRAMM (Donut)
+   ===================================================== */
+.donut-wrap { display: grid; gap: 20px; width: 100%; }
+.donut-box { position: relative; width: min(100%, 280px); margin: 0 auto; }
+.donut-wrap.large { max-width: 520px; margin: 0 auto; }
+.donut-wrap.large .donut-box { width: min(100%, 360px); }
+.donut { width: 100%; height: auto; display: block; overflow: visible; }
+.donut-track { fill: none; stroke: var(--surface-2); }
+.donut-seg {
+  fill: none;
+  cursor: pointer;
+  transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), stroke-width 0.2s, opacity 0.2s;
+}
+.has-active .donut-seg { opacity: 0.25; }
+.has-active .donut-seg.active { opacity: 1; stroke-width: 44; }
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 22%;
+}
+.dc-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.dc-value { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.large .dc-value { font-size: 1.8rem; }
+.dc-sub { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+
+.legend { list-style: none; display: grid; gap: 2px; }
+.legend li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  transition: background 0.15s, opacity 0.15s;
+}
+.legend li:hover { background: var(--surface-2); }
+.has-active .legend li { opacity: 0.4; }
+.has-active .legend li.active { opacity: 1; background: var(--surface-2); }
+.legend .dot { width: 12px; height: 12px; border-radius: 4px; }
+.legend .lg-name { font-weight: 700; }
+.legend .lg-pct { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.legend .lg-val { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+
+/* =====================================================
+   TOAST
+   ===================================================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  padding: 12px 20px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 60;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Sparziele-Screen braucht keine Monatsauswahl */
+body[data-screen="goals"] #month-filter { display: none; }
+
+/* ---------- iPhone-Feinschliff Navigation ---------- */
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.bottom-nav { -webkit-user-select: none; user-select: none; }
+.bottom-nav button { padding-top: 6px; }
+.bottom-nav button span { white-space: nowrap; }
+/* Tastatur offen → Leiste ausblenden, sonst springt sie auf dem iPhone über die Tastatur */
+body:has(main input:focus, main textarea:focus) .bottom-nav { display: none; }
+.modal-actions .btn { white-space: nowrap; }
